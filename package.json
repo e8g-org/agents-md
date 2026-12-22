@@ -1,0 +1,51 @@
+{
+  "name": "@e8g/agents-md",
+  "version": "0.0.0",
+  "description": "Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/e8g-org/agents-md.git"
+  },
+  "homepage": "https://github.com/e8g-org/agents-md#readme",
+  "bugs": {
+    "url": "https://github.com/e8g-org/agents-md/issues"
+  },
+  "keywords": [],
+  "bin": {
+    "agents-md": "dist/agents-md.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/agents-md.d.ts",
+      "default": "./dist/agents-md.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "llms.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.9.0",
+  "scripts": {
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

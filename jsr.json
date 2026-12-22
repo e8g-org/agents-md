@@ -1,0 +1,13 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@e8g/agents-md",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/agents-md.ts"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "llms.txt", "README.md", "LICENSE"],
+    "exclude": ["src/**/*.test.ts"]
+  }
+}

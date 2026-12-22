@@ -1,0 +1,76 @@
+# agents-md
+
+> Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift. Zero runtime dependencies; Node.js 22+ (Deno and Bun also work).
+
+This file gives an LLM or coding agent everything it needs to install, configure and wire `@e8g/agents-md` into a repository accurately.
+
+## Hard rules
+
+1. **Never edit generated files or generated blocks by hand.** Always edit the canonical config and run `agents-md regen`.
+2. **Never write secret values into the canonical config or generated files.**
+3. **TODO: package-specific invariants** (TOML subset constraints, safety rules, forbidden edits).
+
+## Setup playbook
+
+Follow these steps when asked to set up `@e8g/agents-md` in a repository:
+
+1. **Inspect the repository first.**
+   - Check the package manager (`pnpm-lock.yaml`, `package-lock.json`, `bun.lock*`, or no Node project).
+   - Detect existing configs and CI workflows in `.github/workflows/`.
+2. **Clarify only what cannot be inferred** (keep it brief):
+   - TODO: 2–3 minimal questions specific to `agents-md`.
+3. **Install the CLI.**
+   - In a JS/TS project (preferred, pinned for CI and teammates):
+     - pnpm: `pnpm add -D --save-exact @e8g/agents-md`
+     - npm: `npm install -D --save-exact @e8g/agents-md`
+     - bun: `bun add -d --exact @e8g/agents-md`
+   - Without a `package.json`: run on demand with `npx @e8g/agents-md <cmd>`, or install globally via `curl -fsSL https://raw.githubusercontent.com/e8g-org/agents-md/main/install.sh | sh` (checksum-verified single file in `~/.local/bin`), or via Deno (`deno run --allow-read --allow-write jsr:@e8g/agents-md <cmd>`).
+4. **Create the canonical config** using the schema below.
+5. **Generate and verify targets.**
+   - Run `pnpm exec agents-md regen` (or `npx @e8g/agents-md regen`).
+   - Run `pnpm exec agents-md check` and confirm exit code `0`.
+6. **Wire drift detection into CI.**
+   - Add `agents-md check` to `.github/workflows/ci.yml` (see "CI integration" below).
+
+## Canonical file schema
+
+```toml
+# TODO: document every table, key, type, default and validation constraint.
+```
+
+## CLI reference
+
+```text
+agents-md --help
+agents-md regen
+agents-md check
+```
+
+Exit codes:
+- `0`: success / all targets in sync.
+- `1`: `check` found stale target(s) (TODO: verify exact error codes).
+- `2`: invalid CLI usage.
+
+## Programmatic API
+
+```ts
+import { /* TODO */ } from "@e8g/agents-md";
+```
+
+## CI integration
+
+Add a check step to `.github/workflows/ci.yml`:
+
+```yaml
+- run: corepack enable && pnpm install --frozen-lockfile
+- run: pnpm exec agents-md check
+```
+
+(Or with npm: `npm ci && npx agents-md check`.)
+
+## Docs
+
+- README: https://raw.githubusercontent.com/e8g-org/agents-md/main/README.md
+- Install channels: https://raw.githubusercontent.com/e8g-org/agents-md/main/docs/install.md
+- CI recipe: https://raw.githubusercontent.com/e8g-org/agents-md/main/docs/ci.md
+- Changelog: https://raw.githubusercontent.com/e8g-org/agents-md/main/docs/changelog.md
