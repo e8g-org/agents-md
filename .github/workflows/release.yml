@@ -166,8 +166,10 @@ jobs:
       - name: Smoke-test the bundle on the oldest supported Node
         run: |
           bundle="$PWD/out/agents-md.mjs"
+          example="$PWD/example"
           cd "$RUNNER_TEMP"
-          node "$bundle" --help > /dev/null  # TODO: package-specific
+          node "$bundle" --help > /dev/null
+          node "$bundle" check --root "$example" --config agents.toml
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/agents-md.mjs

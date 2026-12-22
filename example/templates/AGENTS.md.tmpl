@@ -1,0 +1,19 @@
+# {{project_name}}
+
+Agent instructions for working on {{project_name}} (`{{site_domain}}`).
+
+## Commands
+
+- Run tests: `{{test_cmd}}`
+- Run linter: `{{lint_cmd}}`
+
+## Architecture
+
+{{architecture}}
+{{?extra_notes}}
+
+<a id="security"></a>
+## Security
+
+- Never commit credentials or secret values. Reference only environment variable names (`{{secret_env_vars}}`).
+- Report suspected security issues to {{security_contact}} instead of opening a public issue.

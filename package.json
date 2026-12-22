@@ -12,7 +12,13 @@
   "bugs": {
     "url": "https://github.com/e8g-org/agents-md/issues"
   },
-  "keywords": [],
+  "keywords": [
+    "agents-md",
+    "ai-agents",
+    "templates",
+    "skills",
+    "drift"
+  ],
   "bin": {
     "agents-md": "dist/agents-md.js"
   },
@@ -24,6 +30,7 @@
   },
   "files": [
     "dist/",
+    "example/",
     "llms.txt",
     "README.md",
     "LICENSE"

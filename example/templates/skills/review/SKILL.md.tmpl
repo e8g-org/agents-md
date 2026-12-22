@@ -1,0 +1,19 @@
+---
+name: review
+description: Review pull requests for {{project_name}} before merge.
+---
+
+# Code review for {{project_name}}
+
+Run the checks before approving any change:
+
+```sh
+{{test_cmd}}
+{{lint_cmd}}
+```
+
+## Checklist
+
+- Confirm every behavioral change links to a `{{issue_prefix}}` ticket.
+- Reject hardcoded secrets; configuration may only name environment variables (`{{secret_env_vars}}`).
+- Escalate security-sensitive diffs to {{security_contact}}.

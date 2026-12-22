@@ -12,25 +12,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/e8g-org/agents-md" alt="MIT license"></a>
 </p>
 
-<p align="center">
-  <img src="docs/banner.svg" alt="TODO: describe the banner diagram." width="880">
-</p>
-
-TODO: short problem statement (2–3 sentences explaining what drifts and what agents-md keeps in sync).
-
-<p align="center">
-  <img src="docs/demo.svg" alt="TODO: describe the demo walkthrough." width="960">
-</p>
+Agent instruction files (`AGENTS.md`, skills) drift when edited by hand across repositories, and reusable templates quietly pick up site-specific names. `agents-md` renders those files from generic templates plus one TOML file of site values, and fails CI when any generated file falls out of sync.
 
 ## What it gives you
 
-- **TODO: core capability 1**: short explanation.
-- **TODO: core capability 2**: short explanation.
-- **TODO: core guarantee 3**: short explanation.
+- **Template rendering and drift checks**: `regen` writes each target from generic templates, inline `[values]`, and Markdown `[fragments]`; `check` exits `1` when any generated file differs.
+- **Template leak guards**: `site_terms` (case-insensitive whole-word checks, with per-target `allow` exceptions) and `site_patterns` (regular expressions) reject site-specific words or IDs inside templates.
+- **Non-blankable safety sections**: `guarded_sections` (from `<a id="..."></a>` to the next anchor) and `strict = true` targets accept required `{{key}}` placeholders only, so site configuration cannot blank a rule with `{{?key}}`.
 
 ## Use it
 
-Node.js 22 or later, zero dependencies (Deno and Bun work too):
+Node.js 22 or later, zero runtime dependencies (Deno is supported via JSR):
 
 ```sh
 npx @e8g/agents-md check     # try it now, nothing installed
@@ -56,36 +48,64 @@ Read https://raw.githubusercontent.com/e8g-org/agents-md/main/llms.txt and set u
 ## The canonical file
 
 ```toml
-# TODO: minimal 10–15 line configuration example.
+guarded_sections = ["security"]
+site_terms = ["Kestrel", "kestrel.example"]
+site_patterns = ['KES-[0-9]+']
+
+[[target]]
+template = "templates/AGENTS.md.tmpl"
+output = "AGENTS.md"
+
+[values]
+project_name = "Kestrel API"
+test_cmd = "npm test"
+extra_notes = ""
+
+[fragments]
+architecture = "fragments/architecture.md"
 ```
 
 ```console
 $ agents-md regen
-# TODO: expected regen output
+generated: AGENTS.md
 $ agents-md check
-# TODO: expected check output
+instruction files are in sync
 ```
+
+See [example/](example/) for a complete working site with `AGENTS.md`, a skill template, and a fragment.
 
 ## Commands
 
 | Command | Effect |
 | --- | --- |
-| `regen` | Rewrite generated targets from the canonical file. |
-| `check` | Verify every target matches; exit `1` when one is stale. |
+| `regen` | Render every target from templates and config values and write the output files (output parent directories must already exist). |
+| `check` | Verify every target matches its rendered output; exit `1` when one is stale or invalid. |
+| `--help`, `-h` | Print CLI usage to stdout and exit `0`. |
 
-TODO: list shared flags (`--config`, `--root`, etc.) and link to detailed reference docs
+Shared flags:
+
+- `--config <file>`: TOML configuration path relative to `--root` (default: `agents.toml`).
+- `--root <repository>`: Repository root directory (default: current working directory).
+
+Exit codes: `0` ok / in sync, `1` stale target or config/template/IO error, `2` invalid CLI usage.
+See [llms.txt](llms.txt) for the full configuration schema and [docs/ci.md](docs/ci.md) for CI integration.
 
 ## Programmatic API
 
 ```ts
-import { /* TODO */ } from "@e8g/agents-md";
+import { generate, lintTemplate, parseConfig, render } from "@e8g/agents-md";
 
-// TODO: minimal TypeScript usage example.
+const files = generate(".", "agents.toml");
+for (const { path, content } of files) {
+  console.log(path, content.length);
+}
 ```
+
+Also exported: `AgentsMdError`, `placeholders`, `section`, and types `SiteConfig` and `Target`.
 
 ## Limits
 
-TODO: 2–3 sentences stating what agents-md deliberately does not do
+Templates have no conditionals or loops by design — only required (`{{key}}`) and optional (`{{?key}}`) placeholders. `agents-md` checks form, not meaning: it verifies placeholder declarations, banned terms or patterns, and file sync, not whether your instructions are accurate or safe. The content of every value and fragment is the user's responsibility.
 
 ## Develop
 

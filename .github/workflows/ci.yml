@@ -30,8 +30,8 @@ jobs:
         run: pnpm exec biome ci
       - name: Typecheck
         run: pnpm run typecheck
-      - name: Self-check (TODO: package-specific, run the CLI on its example)
-        run: node src/agents-md.ts --help
+      - name: Self-check
+        run: node src/agents-md.ts check --root example --config agents.toml
       - name: Build and smoke-test the packed package (runs from node_modules)
         run: |
           pnpm run build
@@ -40,7 +40,8 @@ jobs:
           cd "$RUNNER_TEMP/pack/consumer"
           echo '{"private":true}' > package.json
           npm install --no-audit --no-fund --ignore-scripts "$RUNNER_TEMP"/pack/*.tgz
-          ./node_modules/.bin/agents-md --help  # TODO: package-specific
+          ./node_modules/.bin/agents-md --help
+          ./node_modules/.bin/agents-md check --root ./node_modules/@e8g/agents-md/example --config agents.toml
 
   jsr:
     runs-on: ubuntu-latest
@@ -63,6 +64,9 @@ jobs:
       - name: JSDoc on every public symbol (JSR score)
         run: deno doc --lint src/agents-md.ts
       - name: Single-file bundle (the release asset) runs on Node
-        run: deno bundle --platform node -o "$RUNNER_TEMP/agents-md.mjs" src/agents-md.ts && node "$RUNNER_TEMP/agents-md.mjs" --help  # TODO: package-specific
+        run: |
+          deno bundle --platform node -o "$RUNNER_TEMP/agents-md.mjs" src/agents-md.ts
+          node "$RUNNER_TEMP/agents-md.mjs" --help
+          node "$RUNNER_TEMP/agents-md.mjs" check --root example --config agents.toml
       - name: install.sh parses
         run: sh -n install.sh

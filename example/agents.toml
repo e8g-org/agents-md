@@ -1,0 +1,29 @@
+# Fictional site configuration for Kestrel API (kestrel.example).
+# Edit this file, fragments/, or templates/, then run:
+#   agents-md regen --root example --config agents.toml
+
+guarded_sections = ["security"]
+site_terms = ["Kestrel", "kestrel.example", "kestrel-cli"]
+site_patterns = ['KES-[0-9]+']
+
+[[target]]
+template = "templates/AGENTS.md.tmpl"
+output = "AGENTS.md"
+
+[[target]]
+template = "templates/skills/review/SKILL.md.tmpl"
+output = ".agents/skills/review/SKILL.md"
+strict = true
+
+[values]
+project_name = "Kestrel API"
+site_domain = "kestrel.example"
+test_cmd = "npm test"
+lint_cmd = "npm run lint"
+secret_env_vars = "DATABASE_URL, KESTREL_SIGNING_KEY"
+security_contact = "security@kestrel.example"
+issue_prefix = "KES"
+extra_notes = ""
+
+[fragments]
+architecture = "fragments/architecture.md"

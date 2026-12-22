@@ -1,0 +1,3 @@
+- `src/http/` handles request validation and response serialization for `kestrel.example`.
+- `src/jobs/` runs background invoice reconciliation workers triggered by `kestrel-cli`.
+- `src/db/` owns migrations and SQL queries; never bypass it with ad-hoc connections.
