@@ -1,5 +1,9 @@
 # agents-md
 
+<p align="center">
+  <img src="docs/mark.svg" alt="" width="96" height="96">
+</p>
+
 **Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift.**
 
 <p align="center">
