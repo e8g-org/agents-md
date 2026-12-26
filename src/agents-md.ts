@@ -246,7 +246,7 @@ function main(argv: string[]): number {
         console.log(`generated: ${path}`);
       } else if (readFileSync(file, "utf8") !== content) {
         console.error(
-          `${path} differs from its template: edit templates/agents/ or the values of ${config}, then run "agents-md regen"`,
+          `${path} differs from its template: edit the template or the values of ${config}, then run "agents-md regen"`,
         );
         stale++;
       }
