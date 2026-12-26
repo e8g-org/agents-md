@@ -22,6 +22,7 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sign } from "./sign.ts";
 import { parseToml } from "./toml.ts";
 
 /** Error thrown when configuration, templates, or values are invalid. */
@@ -246,12 +247,13 @@ function main(argv: string[]): number {
         console.log(`generated: ${path}`);
       } else if (readFileSync(file, "utf8") !== content) {
         console.error(
-          `${path} differs from its template: edit the template or the values of ${config}, then run "agents-md regen"`,
+          `${sign(false, process.stderr)}${path} differs from its template: edit the template or the values of ${config}, then run "agents-md regen"`,
         );
         stale++;
       }
     }
-    if (command === "check" && stale === 0) console.log("instruction files are in sync");
+    if (command === "check" && stale === 0)
+      console.log(`${sign(true)}instruction files are in sync`);
     return stale === 0 ? 0 : 1;
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
