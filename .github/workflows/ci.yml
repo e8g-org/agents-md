@@ -66,6 +66,7 @@ jobs:
       - name: Single-file bundle (the release asset) runs on Node
         run: |
           deno bundle --platform node -o "$RUNNER_TEMP/agents-md.mjs" src/agents-md.ts
+          grep -q "Copyright (c) Squirrel Chat" "$RUNNER_TEMP/agents-md.mjs"  # BSD-3 notice of smol-toml
           node "$RUNNER_TEMP/agents-md.mjs" --help
           node "$RUNNER_TEMP/agents-md.mjs" check --root example --config agents.toml
       - name: install.sh parses
