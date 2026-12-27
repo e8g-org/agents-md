@@ -57,6 +57,12 @@ export interface SiteConfig {
 
 const PLACEHOLDER = /\{\{(\??)([a-z][a-z0-9_]*)\}\}/g;
 
+function isTable(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === null || proto === Object.prototype;
+}
+
 function stringList(raw: Record<string, unknown>, key: string): string[] {
   const list = raw[key] ?? [];
   if (!Array.isArray(list) || !list.every((t) => typeof t === "string" && t !== "")) {
@@ -67,24 +73,30 @@ function stringList(raw: Record<string, unknown>, key: string): string[] {
 
 function stringTable(raw: Record<string, unknown>, key: string): Record<string, string> {
   const table = raw[key] ?? {};
-  if (typeof table !== "object" || table === null)
-    throw new AgentsMdError(`config: "${key}" must be a table`);
+  if (!isTable(table)) throw new AgentsMdError(`config: "${key}" must be a table`);
+  const entries: [string, string][] = [];
   for (const [name, value] of Object.entries(table)) {
     if (typeof value !== "string")
       throw new AgentsMdError(`config: ${key}.${name} must be a string`);
+    entries.push([name, value]);
   }
-  return table as Record<string, string>;
+  return Object.fromEntries(entries);
 }
 
 /** Parse and validate a TOML configuration string into a SiteConfig. */
-export function parseConfig(text: string): SiteConfig {
-  const raw = parseToml(text) as Record<string, unknown>;
+export function parseConfig(text: string, source?: string): SiteConfig {
+  let raw: Record<string, unknown>;
+  try {
+    raw = parseToml(text, source);
+  } catch (err) {
+    throw new AgentsMdError(err instanceof Error ? err.message : String(err), { cause: err });
+  }
   const site_terms = stringList(raw, "site_terms");
   if (site_terms.length === 0) throw new AgentsMdError('config: "site_terms" must not be empty');
   if (!Array.isArray(raw.target) || raw.target.length === 0)
     throw new AgentsMdError("config: no [[target]]");
-  const targets = (raw.target as Record<string, unknown>[]).map((t) => {
-    if (typeof t.template !== "string" || typeof t.output !== "string") {
+  const targets = raw.target.map((t) => {
+    if (!isTable(t) || typeof t.template !== "string" || typeof t.output !== "string") {
       throw new AgentsMdError("config: a target needs template and output");
     }
     return {
@@ -178,7 +190,7 @@ export function render(template: string, values: Record<string, string>): string
 
 /** Load config, lint templates, and render every target without writing files. */
 export function generate(root: string, configPath: string): { path: string; content: string }[] {
-  const config = parseConfig(readFileSync(resolve(root, configPath), "utf8"));
+  const config = parseConfig(readFileSync(resolve(root, configPath), "utf8"), configPath);
   const values = { ...config.values };
   for (const [key, path] of Object.entries(config.fragments)) {
     values[key] = readFileSync(join(root, path), "utf8").replace(/\n$/, "");
