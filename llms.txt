@@ -1,6 +1,6 @@
 # agents-md
 
-> Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift. Zero runtime dependencies; Node.js 22+ (Deno also works via JSR).
+> Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift. One runtime dependency (`smol-toml`); Node.js 22+ (Deno also works via JSR).
 
 This file gives an LLM or coding agent everything it needs to install, configure and wire `@e8g/agents-md` into a repository accurately.
 
@@ -13,7 +13,7 @@ This file gives an LLM or coding agent everything it needs to install, configure
    - Sections in `guarded_sections` (from `<a id="<anchor>"></a>` to the next `<a id=` or end of file) and targets with `strict = true` refuse `{{?key}}`.
    - `site_terms` (case-insensitive whole-word matches, except terms in a target's `allow`) and `site_patterns` (Unicode regexes) must never appear in templates outside placeholders.
    - No key may appear in both `[values]` and `[fragments]`; every declared value and fragment must be referenced by at least one target.
-   - The built-in TOML parser (`src/toml.ts`) supports `#` comments, `key = value`, `[table]`, `[[array_of_tables]]`, single-line basic (`"..."`) and literal (`'...'`) strings, booleans, numbers, inline tables, and single/multi-line arrays. Multi-line strings (`"""`/`'''`), dotted keys, quoted keys, and dates are not supported.
+   - TOML is parsed with `smol-toml` 1.9.1 (full TOML: multi-line strings, dotted and quoted keys, inline tables, dates); values are still validated after parsing. Duplicate keys or tables are refused with an error naming the line.
    - `agents-md regen` does not create missing parent directories for output files; create them before running `regen`.
 
 ## Setup playbook
