@@ -3,6 +3,9 @@
   "name": "@e8g/agents-md",
   "version": "0.1.0",
   "license": "MIT",
+  "imports": {
+    "smol-toml": "npm:smol-toml@1.9.1"
+  },
   "exports": {
     ".": "./src/agents-md.ts"
   },

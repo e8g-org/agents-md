@@ -232,6 +232,116 @@ test("parseConfig: refuses same key in values and fragments", () => {
   );
 });
 
+test("parseConfig: refuses duplicate keys and tables with file name and line", () => {
+  const dupKey = [
+    'site_terms = ["Acme"]',
+    "[[target]]",
+    'template = "t.tmpl"',
+    'output = "out.md"',
+    "[values]",
+    'name = "first"',
+    'name = "second"',
+  ].join("\n");
+  assert.throws(
+    () => parseConfig(dupKey, "agents.toml"),
+    (err) => err instanceof AgentsMdError && /agents\.toml:7:/.test(err.message),
+  );
+  assert.throws(
+    () => parseConfig(dupKey),
+    (err) => err instanceof AgentsMdError && /:7:/.test(err.message),
+  );
+
+  const dupTable = [
+    'site_terms = ["Acme"]',
+    "[[target]]",
+    'template = "t.tmpl"',
+    'output = "out.md"',
+    "[values]",
+    'a = "1"',
+    "[values]",
+    'b = "2"',
+  ].join("\n");
+  assert.throws(
+    () => parseConfig(dupTable, "custom.toml"),
+    (err) => err instanceof AgentsMdError && /custom\.toml:7:/.test(err.message),
+  );
+});
+
+test("parseConfig: reads multi-line literal values without stray quotes", () => {
+  const toml = [
+    'site_terms = ["Acme"]',
+    "[[target]]",
+    'template = "t.tmpl"',
+    'output = "out.md"',
+    "[values]",
+    "single = '''hello world'''",
+    "multi = '''",
+    "line one",
+    "line 'two'",
+    "'''",
+  ].join("\n");
+  const config = parseConfig(toml, "agents.toml");
+  assert.equal(config.values.single, "hello world");
+  assert.equal(config.values.multi, "line one\nline 'two'\n");
+});
+
+test("parseConfig: rejects non-string TOML values like dates and numbers", () => {
+  const base = ['site_terms = ["Acme"]', "[[target]]", 'template = "t.tmpl"', 'output = "out.md"'];
+
+  assert.throws(
+    () => parseConfig([...base, "[values]", "when = 2026-01-01"].join("\n")),
+    (err) => err instanceof AgentsMdError && /values\.when must be a string/.test(err.message),
+  );
+  assert.throws(
+    () => parseConfig([...base, "[values]", "count = 42"].join("\n")),
+    (err) => err instanceof AgentsMdError && /values\.count must be a string/.test(err.message),
+  );
+  assert.throws(
+    () => parseConfig([...base, "[fragments]", "when = 2026-01-01"].join("\n")),
+    (err) => err instanceof AgentsMdError && /fragments\.when must be a string/.test(err.message),
+  );
+  assert.throws(
+    () => parseConfig(["values = 2026-01-01", ...base].join("\n")),
+    (err) => err instanceof AgentsMdError && /"values" must be a table/.test(err.message),
+  );
+  assert.throws(
+    () => parseConfig(['values = ["a"]', ...base].join("\n")),
+    (err) => err instanceof AgentsMdError && /"values" must be a table/.test(err.message),
+  );
+  assert.throws(
+    () =>
+      parseConfig(
+        [
+          "site_terms = [2026-01-01]",
+          "[[target]]",
+          'template = "t.tmpl"',
+          'output = "out.md"',
+        ].join("\n"),
+      ),
+    (err) =>
+      err instanceof AgentsMdError &&
+      /"site_terms" must be a list of non-empty strings/.test(err.message),
+  );
+  assert.throws(
+    () =>
+      parseConfig(
+        ["site_terms = [42]", "[[target]]", 'template = "t.tmpl"', 'output = "out.md"'].join("\n"),
+      ),
+    (err) =>
+      err instanceof AgentsMdError &&
+      /"site_terms" must be a list of non-empty strings/.test(err.message),
+  );
+  assert.throws(
+    () =>
+      parseConfig(
+        ['site_terms = ["Acme"]', "[[target]]", "template = 2026-01-01", 'output = "out.md"'].join(
+          "\n",
+        ),
+      ),
+    (err) => err instanceof AgentsMdError && /a target needs template and output/.test(err.message),
+  );
+});
+
 test("CLI: exit codes 0, 1, 2 and check after manual edit", () => {
   const helpLong = runCli(["--help"]);
   assert.equal(helpLong.status, 0);
@@ -281,5 +391,25 @@ test("CLI: exit codes 0, 1, 2 and check after manual edit", () => {
     const checkInvalid = runCli(["check", "--root", dir, "--config", "agents.toml"]);
     assert.equal(checkInvalid.status, 1);
     assert.match(checkInvalid.stderr, /site_terms/);
+
+    writeFileSync(
+      join(dir, "dup.toml"),
+      [
+        'site_terms = ["Acme"]',
+        "[[target]]",
+        'template = "templates/AGENTS.md.tmpl"',
+        'output = "AGENTS.md"',
+        "[values]",
+        'project = "Acme"',
+        'project = "Duplicate"',
+      ].join("\n"),
+    );
+    assert.throws(
+      () => generate(dir, "dup.toml"),
+      (err) => err instanceof AgentsMdError && /dup\.toml:7:/.test(err.message),
+    );
+    const checkDup = runCli(["check", "--root", dir, "--config", "dup.toml"]);
+    assert.equal(checkDup.status, 1);
+    assert.match(checkDup.stderr, /dup\.toml:7:/);
   });
 });

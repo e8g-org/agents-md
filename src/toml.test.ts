@@ -44,17 +44,38 @@ x = 1
   assert.equal(targets.length, 2);
   assert.equal((targets[1] as Record<string, unknown>).path, "b.yaml");
   // [[target.options]] is itself an array of tables, nested in the last [[target]].
-  assert.deepEqual((targets[1] as Record<string, unknown>).options, [{ x: 1 }]);
+  const options = (targets[1] as Record<string, unknown>).options as Record<string, unknown>[];
+  assert.equal(options.length, 1);
+  assert.equal(options[0].x, 1);
 });
 
 test("toml: inline tables and escapes", () => {
   const t = parseToml('pair = { a = "x", b = 2 }\nq = "tab\\there"\n');
-  assert.deepEqual(t.pair, { a: "x", b: 2 });
+  assert.deepEqual({ ...(t.pair as Record<string, unknown>) }, { a: "x", b: 2 });
   assert.equal(t.q, "tab\there");
 });
 
-test("toml: invalid input fails loudly", () => {
-  assert.throws(() => parseToml("no equals sign"), /=/);
-  assert.throws(() => parseToml("x = @"), /unsupported value/);
-  assert.throws(() => parseToml("x = [1, 2"), /incomplete entry/);
+test("toml: multi-line literal strings are read without stray quotes", () => {
+  const t = parseToml(
+    [
+      "inline = '''plain text'''",
+      "block = '''",
+      "first line",
+      "with 'single' quotes and \\backslash",
+      "'''",
+    ].join("\n"),
+  );
+  assert.equal(t.inline, "plain text");
+  assert.equal(t.block, "first line\nwith 'single' quotes and \\backslash\n");
+});
+
+test("toml: invalid syntax, duplicate keys and duplicate tables report file and line", () => {
+  assert.throws(() => parseToml("no equals sign", "agents.toml"), /agents\.toml:1:/);
+  assert.throws(() => parseToml("a = 1\nx = @", "agents.toml"), /agents\.toml:2:/);
+  assert.throws(() => parseToml("x = [1, 2", "agents.toml"), /agents\.toml:1:/);
+  assert.throws(() => parseToml('a = "1"\nb = "2"\na = "3"\n', "agents.toml"), /agents\.toml:3:/);
+  assert.throws(
+    () => parseToml('[values]\na = "1"\n\n[values]\nb = "2"\n', "agents.toml"),
+    /agents\.toml:4:/,
+  );
 });
