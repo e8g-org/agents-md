@@ -1,9 +1,5 @@
 # agents-md
 
-<p align="center">
-  <img src="docs/mark.svg" alt="" width="96" height="96">
-</p>
-
 **Generate AGENTS.md and agent skills from generic templates and your own values, and catch drift.**
 
 <p align="center">
@@ -16,7 +12,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/e8g-org/agents-md" alt="MIT license"></a>
 </p>
 
+<p align="center">
+  <img src="docs/banner.svg" alt="Agent instructions that never drift: agents.toml and generic templates generate AGENTS.md and a review skill; the check reports 2/2 in sync." width="880">
+</p>
+
 Agent instruction files (`AGENTS.md`, skills) drift when edited by hand across repositories, and reusable templates quietly pick up site-specific names. `agents-md` renders those files from generic templates plus one TOML file of site values, and fails CI when any generated file falls out of sync.
+
+A value changes, `check` catches the stale files, `regen` rewrites them:
+
+<p align="center">
+  <img src="docs/demo.svg" alt="Demo: after changing the test command in agents.toml, check reports AGENTS.md and the review skill as stale, regen rewrites both, and check reports them in sync." width="960">
+</p>
 
 ## What it gives you
 
