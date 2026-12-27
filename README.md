@@ -32,7 +32,8 @@ A value changes, `check` catches the stale files, `regen` rewrites them:
 
 ## Use it
 
-Node.js 22 or later, zero runtime dependencies (Deno is supported via JSR):
+Node.js 22 or later, one runtime dependency (`smol-toml`; Deno is
+supported via JSR):
 
 ```sh
 npx @e8g/agents-md check     # try it now, nothing installed

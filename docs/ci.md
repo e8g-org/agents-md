@@ -21,7 +21,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      # With @e8g/agents-md in devDependencies (vendored copy: node src/agents-md.ts check).
+      # With @e8g/agents-md in devDependencies (vendored copy: add smol-toml
+      # 1.9.1, then node src/agents-md.ts check).
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm exec agents-md check
 ```

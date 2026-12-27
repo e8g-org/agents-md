@@ -1,6 +1,8 @@
 # Install
 
-Every channel ships the same zero-dependency CLI (Node 22+; Deno and Bun work too).
+Every channel ships the same CLI (Node 22+; Deno and Bun work too). The npm/JSR
+package has one runtime dependency (`smol-toml`), inlined in the single-file
+bundle.
 
 ## Try it now, nothing installed
 
@@ -66,4 +68,5 @@ Vendor the `src/` directory into your repository, or clone this repository and
 call `node /path/to/agents-md/src/agents-md.ts` (Node 23.6+ runs the TypeScript
 as is; Node 22 needs `NODE_OPTIONS=--experimental-strip-types`). Node does not
 strip types under `node_modules`, which is why the npm package ships compiled
-JavaScript.
+JavaScript. Vendoring `src/` or cloning needs `smol-toml` 1.9.1 in the host
+project (run `pnpm install` in the clone).
